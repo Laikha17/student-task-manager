@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Task Dashboard</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#eef2f7;
+}
+
+header{
+background:#2575fc;
+color:white;
+padding:15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+header h2{
+margin:0;
+}
+
+.logout{
+background:white;
+color:#2575fc;
+border:none;
+padding:8px 12px;
+border-radius:5px;
+cursor:pointer;
+}
+
+.container{
+max-width:700px;
+margin:40px auto;
+background:white;
+padding:30px;
+border-radius:10px;
+box-shadow:0 5px 20px rgba(0,0,0,0.1);
+}
+
+.task-input{
+display:flex;
+gap:10px;
+margin-bottom:20px;
+}
+
+.task-input input{
+flex:1;
+padding:10px;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+.task-input button{
+padding:10px 15px;
+background:#2575fc;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+ul{
+list-style:none;
+padding:0;
+}
+
+li{
+background:#f1f4ff;
+padding:12px;
+margin:10px 0;
+border-radius:6px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+<h2>Task Dashboard</h2>
+<button class="logout" onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+
+<div class="task-input">
+<input id="task" placeholder="Enter new task">
+<button onclick="addTask()">Add Task</button>
+</div>
+
+<ul id="taskList"></ul>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyChA_AfOYEZRSbv6aS9eZHZW11SlI1Z8Bk",
+authDomain: "student-task-manager-1eff6.firebaseapp.com",
+projectId: "student-task-manager-1eff6",
+storageBucket: "student-task-manager-1eff6.appspot.com",
+messagingSenderId: "524822850808",
+appId: "1:524822850808:web:cc5e08cf7c4a07db58df0d"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+window.addTask = async function(){
+
+const task=document.getElementById("task").value
+
+if(!task){
+alert("Enter task")
+return
+}
+
+await addDoc(collection(db,"tasks"),{
+task:task
+})
+
+document.getElementById("task").value=""
+
+loadTasks()
+
+}
+
+async function loadTasks(){
+
+const querySnapshot = await getDocs(collection(db,"tasks"))
+
+let html=""
+
+querySnapshot.forEach(doc=>{
+html+="<li>"+doc.data().task+"</li>"
+})
+
+document.getElementById("taskList").innerHTML=html
+
+}
+
+window.logout = async function(){
+
+await signOut(auth)
+
+window.location="login.html"
+
+}
+
+loadTasks()
+
+</script>
+
+</body>
+</html>
